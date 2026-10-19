@@ -1,3 +1,14 @@
+<p align="center">
+  <img src="Telecom%20Signal%20Detection%20Banner.png" alt="smsblaster-detection-signaling" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
+  <img src="https://img.shields.io/badge/python-3.8%2B-blue.svg" alt="Python 3.8+">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg" alt="Platform: macOS | Linux">
+  <a href="https://www.youtube.com/@RifkyTheCyber"><img src="https://img.shields.io/badge/YouTube-Rifky%20The%20Cyber-red.svg" alt="YouTube: Rifky The Cyber"></a>
+</p>
+
 # smsblaster-detection-signaling
 
 Phone-based SMS blaster / fake BTS (IMSI catcher) detection at the **signaling layer**, no heavy SDR required on the detection side.
@@ -29,7 +40,7 @@ Every alert line is tagged with the current `EARFCN:<n>` so you can read the fre
 ## Repository layout
 
 ```
-smsblaster/
+smsblaster-detection-signaling/
 ├── smsblaster_detection_signaling.py   # the detector (reads GSMTAP via tshark)
 ├── siren_hook.sh                       # optional siren trigger (--alert-cmd target)
 ├── Tplinkcomprehensivescript.py        # TP-Link HS100/HS110 LAN control (on/off/toggle/sysinfo)
@@ -56,9 +67,12 @@ The detector itself needs **no SDR**. The SDR is only for running your own test 
 
 ## Quick start
 
-**1. Start SCAT** (it sends GSMTAP to loopback and prints text):
+**1. Start SCAT** (it sends GSMTAP to loopback and prints text). Your USB address and interface are device-specific:
 ```
-sudo scat -t qc -u -a 020:002 -i 0
+sudo scat -t qc -u -a <BUS>:<DEV> -i <IFACE>
+# <BUS>:<DEV>  from `lsusb`  (e.g. 020:002)
+# <IFACE>      the diagnostic interface number for your phone (often 0 or 2)
+# example:     sudo scat -t qc -u -a 020:002 -i 0
 ```
 
 **2. Run the detector** on the loopback. macOS loopback is `lo0` (Linux is `lo`).
@@ -104,7 +118,7 @@ The detector does not know what your real cell should be. It takes the **first v
 
 **When does the baseline `[INFO]` get written?** As soon as the first SIB1 carrying that field crosses the loopback, usually within a second or two of a cell being read. If the phone is idle and only **paging** is flowing (no SIB1), the baseline waits until a SIB1 appears. That is why a freshly started run can sit quiet for a moment before the four INFO lines print: it has not seen a SIB1 yet, only paging.
 
-Caveat: first-sighting trusts whatever comes first. If your fake BTS is the first cell seen, it becomes the "normal" baseline and the real network gets flagged as new. For hunting a known environment, use expected-value mode.
+Note: first-sighting trusts whatever comes first. If your fake BTS is the first cell seen, it becomes the "normal" baseline and the real network gets flagged as new. For hunting a known environment, use expected-value mode.
 
 ### Expected-value mode (`--expect-*` flags)
 
@@ -211,7 +225,9 @@ python3 Tplinkcomprehensivescript.py <PLUG_IP> 3   # GET_SYSINFO
 
 ---
 
-## Honest caveats (read before trusting an alert)
+## Limitations and false positives
+
+Read this before trusting an alert. The tool surfaces signals; correlating them is still your job.
 
 - **Reject causes 14/15 are not unique to blasters.** A legitimate network rejects an unprovisioned or roaming-denied SIM (e.g. a foreign test eSIM) with the same causes. What makes it a blaster signal is the company it keeps: a reject on a new, unexpected cell, or alongside a 2G/3G downgrade.
 - **A single IMSI request can be legitimate** (genuine first attach, expired GUTI, roaming). The *repeated* request, especially with no authentication following, is the harvesting signal.
@@ -235,6 +251,12 @@ python3 Tplinkcomprehensivescript.py <PLUG_IP> 3   # GET_SYSINFO
 ## Disclaimer
 
 For research and defensive detection only. Running your own test cell (fake BTS) transmits on licensed spectrum and is regulated. Do it cabled/attenuated or in a shielded environment, on a test PLMN with your own SIMs. You are responsible for complying with local law.
+
+---
+
+## License
+
+MIT. Add a `LICENSE` file to the repo for the badge above to link to.
 
 ---
 
