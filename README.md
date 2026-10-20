@@ -127,7 +127,7 @@ Tell it what the cell **should** be, and anything that differs fires `[CRIT] ...
 ```
 sudo python3 smsblaster_detection_signaling.py --iface lo0 \
   --tshark /Applications/Wireshark.app/Contents/MacOS/tshark \
-  --expect-mcc_mnc 510/11 --expect-tac 0x0007 --expect-earfcn 1313
+  --expect-mcc_mnc 001/01 --expect-tac 0x0007 --expect-earfcn 3000
 ```
 
 > The reject / RSRP / redirect / IMSI-harvest detectors fire the same in **both** modes. The `--expect-*` flags only change how **identity** is reported (baseline-then-new vs matched-against-expected).
@@ -142,7 +142,7 @@ timestamp   [SEVERITY]  event-type            detail ...   EARFCN:<n>
 
 Example:
 ```
-16:06:56  [WARN] new PLMN               510 [multi-PLMN SIB, 15 digits] (not seen before)  EARFCN:1313
+16:06:56  [WARN] new PLMN               901 [multi-PLMN SIB, 15 digits] (not seen before)  EARFCN:3000
 ```
 
 - **timestamp** - the packet's capture time (HH:MM:SS, local), not when it printed.
@@ -160,10 +160,10 @@ Example:
 | `--iface <if>` | (required*) | Live capture interface. macOS loopback = `lo0`, Linux = `lo`. | `--iface lo0` |
 | `--pcap <file>` | (required*) | Offline mode: replay a saved capture instead of live. | `--pcap test.pcapng` |
 | `--tshark <path>` | auto-detect | Path to a working tshark. Recommended on macOS. | `--tshark /Applications/Wireshark.app/Contents/MacOS/tshark` |
-| `--expect-mcc_mnc <m/n>` | none | Expected PLMN; mismatch fires CRIT. | `--expect-mcc_mnc 510/11` |
+| `--expect-mcc_mnc <m/n>` | none | Expected PLMN; mismatch fires CRIT. | `--expect-mcc_mnc 001/01` |
 | `--expect-tac <t>` | none | Expected TAC (decimal or `0xHEX`); mismatch fires CRIT. | `--expect-tac 0x0007` |
-| `--expect-earfcn <n>` | none | Expected EARFCN; mismatch fires CRIT. | `--expect-earfcn 1313` |
-| `--expect-eci <n>` | none | Expected Cell ID (ECI); mismatch fires CRIT. | `--expect-eci 105217` |
+| `--expect-earfcn <n>` | none | Expected EARFCN; mismatch fires CRIT. | `--expect-earfcn 3000` |
+| `--expect-eci <n>` | none | Expected Cell ID (ECI); mismatch fires CRIT. | `--expect-eci 1234567` |
 | `--reject-count <n>` | 5 | Repeated rejects of one cause within the window that escalate to CRIT. | `--reject-count 2` |
 | `--reject-window <s>` | 120 | Sliding window (seconds) for the repeated-reject counter. Also used for the IMSI-request counter. | `--reject-window 300` |
 | `--rsrp-jump <dB>` | 15 | Serving-RSRP jump vs recent average that flags WARN; CRIT at 1.5x. | `--rsrp-jump 20` |
