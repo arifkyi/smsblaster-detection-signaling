@@ -31,7 +31,7 @@ It reads the control-plane GSMTAP that [**SCAT**](https://github.com/fgsect/scat
 | NAS reject causes 7, 11-15 | CRIT | steering / downgrade causes |
 | Repeated reject (same cause) | CRIT | sliding window counter |
 | 2G / 3G redirect (Connection Release) | CRIT | classic blaster downgrade |
-| Repeated IMSI / IMEI identity request | WARN then CRIT | IMSI harvesting (Rayhunter-style) |
+| Repeated IMSI / IMEI identity request | WARN then CRIT | IMSI harvesting |
 | Serving RSRP spike | WARN / CRIT | fake BTS out-powering the real cell |
 
 Every alert line is tagged with the current `EARFCN:<n>` so you can read the frequency off the screen and feed it to a direction-finding rig.
